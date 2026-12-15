@@ -21,11 +21,21 @@ docker build --no-cache -t pi-sandbox -f ./Dockerfile.pi .
 Run with
 
 ```
-docker run --rm -it -v "$PWD:/workspace" -v pi-agent-home:/root/.pi/agent pi-sandbox
+docker run --rm -it \
+-v "$PWD:/workspace" \
+-v pi-agent-home:/root/.pi/agent \
+-v agy-state:/root/.gemini/antigravity-cli \
+pi-sandbox
 ```
 
 Run bash inside the container with
 
 ```
-docker run --rm -it -v "$PWD:/workspace" -v pi-agent-home:/root/.pi/agent --entrypoint="" pi-sandbox bash
+docker run --rm -it \
+-v "$PWD:/workspace" \
+-v pi-agent-home:/root/.pi/agent \
+-v agy-state:/root/.gemini/antigravity-cli \
+--entrypoint="" \
+pi-sandbox \
+bash
 ```
