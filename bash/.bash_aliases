@@ -10,6 +10,13 @@ docker run --rm -it \
 -v hris-client-node-modules:/workspace/src/client/node_modules \
 pi-sandbox'
 
+alias pusage='\
+docker run --rm -it \
+-v agy-state:/root/.gemini/antigravity-cli \
+--entrypoint="" \
+pi-sandbox \
+agy usage'
+
 alias pbash='\
 docker run --rm -it \
 -v "$PWD:/workspace" \
