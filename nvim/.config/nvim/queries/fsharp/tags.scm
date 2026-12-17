@@ -1,106 +1,92 @@
-(named_module
-  name: (_) @name) @definition.module
+; Symbol tags for F#. Used by Helix's symbol picker (`<space>s`,
+; `<space>S`) and workspace symbol search.
+;
+; Capture conventions:
+;   @name           — the identifier the symbol is jumped to.
+;   @definition.X   — marks the whole definition node and its category.
 
-(module_defn
-  . (_) @name) @definition.module
+; ── Module / namespace ──────────────────────────────────────────────
 
-(namespace
-  name: (_) @name) @definition.module
+(namespace_decl
+  name: (long_identifier) @name) @definition.module
 
-(type_definition
-  [
-    (delegate_type_defn
-      (type_name
-        type_name: (_) @name))
-    (record_type_defn
-      (type_name
-        type_name: (_) @name))
-    (union_type_defn
-      (type_name
-        type_name: (_) @name))
-    (interface_type_defn
-      (type_name
-        type_name: (_) @name))
-    (anon_type_defn
-      (type_name
-        type_name: (_) @name))
-    (enum_type_defn
-      (type_name
-        type_name: (_) @name))
-    (type_abbrev_defn
-      (type_name
-        type_name: (_) @name))
-    (type_extension
-      (type_name
-        type_name: (_) @name))
-  ]) @definition.class
+(module_decl
+  name: (long_identifier) @name) @definition.module
 
-(exception_definition
-  exception_name: (_) @name) @definition.class
+; ── Type declarations ───────────────────────────────────────────────
+; All `type Foo = …` and `and Foo = …` forms — records, DUs, classes,
+; aliases, struct/enum types. One bucket keeps navigation predictable.
 
-[
-  (file
-    (declaration_expression
-      (function_or_value_defn
-        (function_declaration_left
-          . (_) @name))))
-  (named_module
-    (declaration_expression
-      (function_or_value_defn
-        (function_declaration_left
-          . (_) @name))))
-  (module_defn
-    (declaration_expression
-      (function_or_value_defn
-        (function_declaration_left
-          . (_) @name))))
-  (namespace
-    (declaration_expression
-      (function_or_value_defn
-        (function_declaration_left
-          . (_) @name))))
-] @definition.function
+(type_decl
+  name: (identifier) @name) @definition.type
 
-[
-  (file
-    (declaration_expression
-      (function_or_value_defn
-        (value_declaration_left
-          . (identifier_pattern
-              (long_identifier_or_op
-                (_) @name))))))
-  (named_module
-    (declaration_expression
-      (function_or_value_defn
-        (value_declaration_left
-          . (identifier_pattern
-              (long_identifier_or_op
-                (_) @name))))))
-  (module_defn
-    (declaration_expression
-      (function_or_value_defn
-        (value_declaration_left
-          . (identifier_pattern
-              (long_identifier_or_op
-                (_) @name))))))
-  (namespace
-    (declaration_expression
-      (function_or_value_defn
-        (value_declaration_left
-          . (identifier_pattern
-              (long_identifier_or_op
-                (_) @name))))))
-] @definition.constant
+(type_and_decl
+  name: (identifier) @name) @definition.type
+
+(exception_decl
+  name: (identifier) @name) @definition.type
+
+; ── Let bindings ────────────────────────────────────────────────────
+; Functions: let with at least one parameter, operator-name bindings,
+; and active patterns.
+
+(let_binding
+  name: (identifier) @name
+  parameters: (parameter)) @definition.function
+
+(let_binding
+  name: (operator_name) @name
+  parameters: (parameter)) @definition.function
+
+(let_binding
+  name: (active_pattern_name) @name) @definition.function
+
+; Value bindings (`let pi = 3.14`) — `!parameters` matches only when
+; the parameters field is absent, so this fires for paramless lets
+; only and doesn't double-tag with @definition.function above.
+(let_binding
+  name: (identifier) @name
+  !parameters) @definition.constant
+
+; let-and chains: `let rec foo … and bar …`. The `and bar` half is
+; `let_and_binding`; same function/constant split as above.
+(let_and_binding
+  name: (identifier) @name
+  parameters: (parameter)) @definition.function
+
+(let_and_binding
+  name: (identifier) @name
+  !parameters) @definition.constant
+
+; ── Members ─────────────────────────────────────────────────────────
 
 (member_defn
-  (method_or_prop_defn
-    name: (property_or_ident
-      method: (identifier) @name))) @definition.method
+  name: (identifier) @name) @definition.function
 
 (member_defn
-  (method_or_prop_defn
-    name: (identifier) @name)) @definition.method
+  name: (operator_name) @name) @definition.function
 
-(member_defn
-  (member_signature
-    (identifier) @name)) @definition.method
+(abstract_member_defn
+  name: (identifier) @name) @definition.function
+
+; `new (args) = …` — secondary class constructor.
+(secondary_constructor "new" @name) @definition.function
+
+; ── Fields ──────────────────────────────────────────────────────────
+
+(record_type_field
+  name: (identifier) @name) @definition.field
+
+(val_field
+  name: (identifier) @name) @definition.field
+
+(union_case_field
+  name: (identifier) @name) @definition.field
+
+; ── Enum / DU cases ─────────────────────────────────────────────────
+
+(union_case
+  name: (identifier) @name) @definition.enum
+
+(enum_case
+  name: (identifier) @name) @definition.enum
