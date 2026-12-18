@@ -29,7 +29,6 @@ return {
       SimplifyNameAnalyzer = false,
       ResolveNamespaces = true,
       EnableReferenceCodeLens = true,
-      dotNetRoot = "/usr/local/share/dotnet",
     },
   },
 }
