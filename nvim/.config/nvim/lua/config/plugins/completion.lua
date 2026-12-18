@@ -41,6 +41,7 @@ return {
         { "<leader>dp", group = "diagnostics: previous" },
         { "<leader>g", group = "git" },
         { "<leader>h", group = "hunk", mode = "nv" },
+        { "<leader>m", group = "markdown" },
         { "<leader>o", group = "obsidian", mode = "nv" },
         { "<leader>s", group = "search" },
         { "<leader>t", group = "terminal" },
