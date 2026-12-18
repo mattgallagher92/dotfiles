@@ -46,6 +46,7 @@ _pi_docker() {
     -v agy-state:/root/.gemini/antigravity-cli \
     -v pnpm-store:/pnpm-store \
     -v nuget-packages:/nuget-packages \
+    -v dotnet-tool-cache:/root/.dotnet/toolResolverCache \
     -v dotnet-artifacts:/dotnet-artifacts \
     -e "ArtifactsPath=/dotnet-artifacts/$workspace_id" \
     -v hris-client-node-modules:/workspace/src/client/node_modules \

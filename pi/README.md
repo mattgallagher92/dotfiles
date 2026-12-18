@@ -18,6 +18,7 @@ Image definition: [Dockerfile](Dockerfile). Host wrapper commands: [bash/.bash_a
 - `pi-agent-home` (`/root/.pi/agent`) — `pi` configuration and session state.
 - `agy-state` (`/root/.gemini/antigravity-cli`) — Antigravity CLI auth/state.
 - `pnpm-store`, `nuget-packages`, `hris-client-node-modules` — package caches and container-side `node_modules` (`pnpm` uses file copies because hardlinks cannot cross mount boundaries).
+- `dotnet-tool-cache` (`/root/.dotnet/toolResolverCache`) — local .NET tool resolver index so restored tools (whose binaries live in `nuget-packages`) work across container restarts without re-running `dotnet tool restore`.
 - `dotnet-artifacts` (`/dotnet-artifacts`) — persisted .NET `bin`/`obj` build outputs, scoped per host working directory so incremental builds survive container restarts without colliding across repos or worktrees.
 
 ### Git isolation

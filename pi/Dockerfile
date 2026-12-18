@@ -16,7 +16,7 @@ ENV PNPM_CONFIG_STORE_DIR=/pnpm-store \
     UseArtifactsOutput=true \
     ArtifactsPath=/dotnet-artifacts/default \
     NUGET_PACKAGES=/nuget-packages
-RUN mkdir -p /pnpm-store /nuget-packages /dotnet-artifacts
+RUN mkdir -p /pnpm-store /nuget-packages /dotnet-artifacts /root/.dotnet/toolResolverCache
 # Container runs as root against host-owned mounts; bypass Git's dubious-ownership check.
 RUN git config --system --add safe.directory '*'
 
