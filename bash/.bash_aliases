@@ -7,6 +7,7 @@ docker run --rm -it \
 -v pi-agent-home:/root/.pi/agent \
 -v agy-state:/root/.gemini/antigravity-cli \
 -v pnpm-store:/pnpm-store \
+-v nuget-packages:/nuget-packages \
 -v hris-client-node-modules:/workspace/src/client/node_modules \
 pi-sandbox'
 
@@ -23,6 +24,7 @@ docker run --rm -it \
 -v pi-agent-home:/root/.pi/agent \
 -v agy-state:/root/.gemini/antigravity-cli \
 -v pnpm-store:/pnpm-store \
+-v nuget-packages:/nuget-packages \
 -v hris-client-node-modules:/workspace/src/client/node_modules \
 --entrypoint="" \
 pi-sandbox \

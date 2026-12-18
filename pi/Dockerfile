@@ -11,8 +11,12 @@ RUN pi install npm:@estebanforge/pi-antigravity-bridge
 
 ENV PNPM_CONFIG_STORE_DIR=/pnpm-store \
     # Use file copies; hard links can't cross /pnpm-store and /workspace, due to being on different filesystems.
-    PNPM_CONFIG_PACKAGE_IMPORT_METHOD=copy
-RUN mkdir -p /pnpm-store
+    PNPM_CONFIG_PACKAGE_IMPORT_METHOD=copy \
+    # Keep container bin/obj out of /workspace so container restores don't clobber host obj/project.assets.json (which breaks host fsautocomplete).
+    UseArtifactsOutput=true \
+    ArtifactsPath=/tmp/pi-sandbox-dotnet-artifacts \
+    NUGET_PACKAGES=/nuget-packages
+RUN mkdir -p /pnpm-store /nuget-packages
 
 WORKDIR /workspace
 ENTRYPOINT ["pi"]
