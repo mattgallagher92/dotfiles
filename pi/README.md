@@ -9,6 +9,7 @@ Image definition: [Dockerfile](Dockerfile). Host wrapper commands: [bash/.bash_a
 - `pbuild` — build the `pi-sandbox` image.
 - `prebuild` — rebuild with `--no-cache` (e.g. to update `pi` or CLI versions).
 - `p` — run `pi` in `pi-sandbox` with `$PWD` mounted at `/workspace`.
+- `pres` — run `pi --resume` in `pi-sandbox` to pick a session to resume.
 - `pbash` — open a `bash` shell inside `pi-sandbox` with the same mounts.
 - `pusage` — run `agy usage` against persisted Antigravity state.
 

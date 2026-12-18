@@ -8,7 +8,7 @@ docker run --rm -it \
 pi-sandbox \
 agy usage'
 
-unalias p pbash 2>/dev/null
+unalias p pres pbash 2>/dev/null
 
 _pi_docker() {
   local extra_args=()
@@ -53,4 +53,5 @@ _pi_docker() {
 }
 
 p()     { _pi_docker pi-sandbox "$@"; }
+pres()  { _pi_docker pi-sandbox --resume "$@"; }
 pbash() { _pi_docker --entrypoint="" pi-sandbox bash "$@"; }
