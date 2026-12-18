@@ -1,3 +1,5 @@
+vim.keymap.set("n", "<leader>q", "<cmd>0tabnew<CR><cmd>DBUI<CR>", { desc = "Open DBUI in first tab" })
+
 return {
   {
     "kristijanhusak/vim-dadbod-ui",
