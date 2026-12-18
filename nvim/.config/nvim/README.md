@@ -16,3 +16,14 @@ cp -r queries/ ~/.config/nvim/queries/fsharp/
 ```
 
 .so files are large, so are gitignored.
+
+## Roadmap
+
+### Config to port from my old setup
+
+- https://github.com/tpope/vim-sleuth
+
+### Other potentially interesing plugins
+
+- https://github.com/folke/trouble.nvim
+- https://github.com/artemave/workspace-diagnostics.nvim
