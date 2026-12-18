@@ -2,49 +2,30 @@
 
 ## Pi sandbox
 
-### Build
+Image definition: [Dockerfile](Dockerfile). Host wrapper commands: [bash/.bash_aliases](../bash/.bash_aliases).
 
-Build with
+### Commands
 
-```
-docker build -t pi-sandbox ~/dotfiles/pi/
-```
+- `pbuild` — build the `pi-sandbox` image.
+- `prebuild` — rebuild with `--no-cache` (e.g. to update `pi` or CLI versions).
+- `p` — run `pi` in `pi-sandbox` with `$PWD` mounted at `/workspace`.
+- `pbash` — open a `bash` shell inside `pi-sandbox` with the same mounts.
+- `pusage` — run `agy usage` against persisted Antigravity state.
 
-Force rebuild (e.g. to update pi version) with
+### Persisted volumes
 
-```
-docker build --no-cache -t pi-sandbox ~/dotfiles/pi/
-```
+- `pi-agent-home` (`/root/.pi/agent`) — `pi` configuration and session state.
+- `agy-state` (`/root/.gemini/antigravity-cli`) — Antigravity CLI auth/state.
+- `pnpm-store`, `nuget-packages`, `hris-client-node-modules` — package caches and container-side `node_modules` (`pnpm` uses file copies because hardlinks cannot cross mount boundaries).
 
-### Run
+### Git isolation
 
-Run with
+When launched from a repository or linked worktree root, `_pi_docker` mounts `.git` (and the shared `--git-common-dir` for worktrees) read-only with `GIT_OPTIONAL_LOCKS=0`.
 
-```
-docker run --rm -it \
--v "$PWD:/workspace" \
--v pi-agent-home:/root/.pi/agent \
--v agy-state:/root/.gemini/antigravity-cli \
--v pnpm-store:/pnpm-store \
--v nuget-packages:/nuget-packages \
--v hris-client-node-modules:/workspace/src/client/node_modules \
-pi-sandbox
-```
-
-Run bash inside the container with
-
-```
-docker run --rm -it \
--v "$PWD:/workspace" \
--v pi-agent-home:/root/.pi/agent \
--v agy-state:/root/.gemini/antigravity-cli \
--v pnpm-store:/pnpm-store \
--v nuget-packages:/nuget-packages \
--v hris-client-node-modules:/workspace/src/client/node_modules \
---entrypoint="" \
-pi-sandbox \
-bash
-```
+- Read-only commands (`git status`, `git diff`, `git log`, etc.) work inside the container; mutating operations (commits, branches, stashes) are done on the host.
+- Prevents the container (which runs as `root`) from modifying hooks/config/refs or creating `root`-owned files inside `.git`.
+- Assumes Git's default absolute worktree paths (not `worktree.useRelativePaths = true`).
+- The image sets `safe.directory '*'` to bypass Git's dubious-ownership check on host-owned mounts.
 
 ### .NET build isolation
 

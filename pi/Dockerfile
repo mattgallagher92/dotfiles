@@ -17,6 +17,8 @@ ENV PNPM_CONFIG_STORE_DIR=/pnpm-store \
     ArtifactsPath=/tmp/pi-sandbox-dotnet-artifacts \
     NUGET_PACKAGES=/nuget-packages
 RUN mkdir -p /pnpm-store /nuget-packages
+# Container runs as root against host-owned mounts; bypass Git's dubious-ownership check.
+RUN git config --system --add safe.directory '*'
 
 WORKDIR /workspace
 ENTRYPOINT ["pi"]

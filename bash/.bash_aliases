@@ -1,16 +1,6 @@
 alias pbuild='docker build -t pi-sandbox ~/dotfiles/pi/'
 alias prebuild='docker build --no-cache -t pi-sandbox ~/dotfiles/pi/'
 
-alias p='\
-docker run --rm -it \
--v "$PWD:/workspace" \
--v pi-agent-home:/root/.pi/agent \
--v agy-state:/root/.gemini/antigravity-cli \
--v pnpm-store:/pnpm-store \
--v nuget-packages:/nuget-packages \
--v hris-client-node-modules:/workspace/src/client/node_modules \
-pi-sandbox'
-
 alias pusage='\
 docker run --rm -it \
 -v agy-state:/root/.gemini/antigravity-cli \
@@ -18,14 +8,40 @@ docker run --rm -it \
 pi-sandbox \
 agy usage'
 
-alias pbash='\
-docker run --rm -it \
--v "$PWD:/workspace" \
--v pi-agent-home:/root/.pi/agent \
--v agy-state:/root/.gemini/antigravity-cli \
--v pnpm-store:/pnpm-store \
--v nuget-packages:/nuget-packages \
--v hris-client-node-modules:/workspace/src/client/node_modules \
---entrypoint="" \
-pi-sandbox \
-bash'
+unalias p pbash 2>/dev/null
+
+_pi_docker() {
+  local extra_args=()
+  local git_dir git_common_dir
+
+  if git_common_dir="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" \
+     && git_dir="$(git rev-parse --path-format=absolute --git-dir 2>/dev/null)"; then
+    if [[ "$git_common_dir" != "$git_dir" && -f "$PWD/.git" ]]; then
+      # Linked worktree: mount shared git dir and worktree pointer file read-only
+      extra_args+=(
+        -v "$git_common_dir:$git_common_dir:ro"
+        -v "$PWD/.git:/workspace/.git:ro"
+        -e GIT_OPTIONAL_LOCKS=0
+      )
+    elif [[ -d "$PWD/.git" && "$git_dir" -ef "$PWD/.git" ]]; then
+      # Regular repo: over-mount .git read-only
+      extra_args+=(
+        -v "$PWD/.git:/workspace/.git:ro"
+        -e GIT_OPTIONAL_LOCKS=0
+      )
+    fi
+  fi
+
+  docker run --rm -it \
+    -v "$PWD:/workspace" \
+    "${extra_args[@]}" \
+    -v pi-agent-home:/root/.pi/agent \
+    -v agy-state:/root/.gemini/antigravity-cli \
+    -v pnpm-store:/pnpm-store \
+    -v nuget-packages:/nuget-packages \
+    -v hris-client-node-modules:/workspace/src/client/node_modules \
+    "$@"
+}
+
+p()     { _pi_docker pi-sandbox "$@"; }
+pbash() { _pi_docker --entrypoint="" pi-sandbox bash "$@"; }
