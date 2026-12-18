@@ -14,9 +14,9 @@ ENV PNPM_CONFIG_STORE_DIR=/pnpm-store \
     PNPM_CONFIG_PACKAGE_IMPORT_METHOD=copy \
     # Keep container bin/obj out of /workspace so container restores don't clobber host obj/project.assets.json (which breaks host fsautocomplete).
     UseArtifactsOutput=true \
-    ArtifactsPath=/tmp/pi-sandbox-dotnet-artifacts \
+    ArtifactsPath=/dotnet-artifacts/default \
     NUGET_PACKAGES=/nuget-packages
-RUN mkdir -p /pnpm-store /nuget-packages
+RUN mkdir -p /pnpm-store /nuget-packages /dotnet-artifacts
 # Container runs as root against host-owned mounts; bypass Git's dubious-ownership check.
 RUN git config --system --add safe.directory '*'
 

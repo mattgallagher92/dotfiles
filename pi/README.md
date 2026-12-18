@@ -17,6 +17,7 @@ Image definition: [Dockerfile](Dockerfile). Host wrapper commands: [bash/.bash_a
 - `pi-agent-home` (`/root/.pi/agent`) — `pi` configuration and session state.
 - `agy-state` (`/root/.gemini/antigravity-cli`) — Antigravity CLI auth/state.
 - `pnpm-store`, `nuget-packages`, `hris-client-node-modules` — package caches and container-side `node_modules` (`pnpm` uses file copies because hardlinks cannot cross mount boundaries).
+- `dotnet-artifacts` (`/dotnet-artifacts`) — persisted .NET `bin`/`obj` build outputs, scoped per host working directory so incremental builds survive container restarts without colliding across repos or worktrees.
 
 ### Git isolation
 
@@ -29,6 +30,6 @@ When launched from a repository or linked worktree root, `_pi_docker` mounts `.g
 
 ### .NET build isolation
 
-The container sets `UseArtifactsOutput=true`, `ArtifactsPath=/tmp/pi-sandbox-dotnet-artifacts`, and `NUGET_PACKAGES=/nuget-packages` so container `dotnet` builds don't overwrite host `obj/project.assets.json` (which would break host `fsautocomplete`).
+The container sets `UseArtifactsOutput=true`, `ArtifactsPath=/dotnet-artifacts/default`, and `NUGET_PACKAGES=/nuget-packages` so container `dotnet` builds don't overwrite host `obj/project.assets.json` (which would break host `fsautocomplete`). `_pi_docker` mounts the `dotnet-artifacts` volume at `/dotnet-artifacts` and overrides `ArtifactsPath` to a per-directory subdirectory (`/dotnet-artifacts/<name>-<hash>`) so incremental builds persist across runs without colliding between repos or worktrees.
 
 If a repo explicitly sets `OutputPath`/`BaseIntermediateOutputPath` (causing `NETSDK1199`/`NETSDK1200`) or has scripts expecting `bin/Debug/...` inside `/workspace`, unset `UseArtifactsOutput` / `ArtifactsPath` for that run (e.g. `-e UseArtifactsOutput=false`).
